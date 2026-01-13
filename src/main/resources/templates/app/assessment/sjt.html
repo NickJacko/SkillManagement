@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>SJT Assessment</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 p-8">
+
+<div class="max-w-4xl mx-auto">
+
+    <!-- ULTRA DEBUG -->
+    <div class="bg-red-100 border-4 border-red-500 p-4 mb-6">
+        <h2 class="text-xl font-bold mb-2">🔴 DEBUG INFORMATION</h2>
+        <p><strong>Session object exists:</strong> <span th:text="${session != null}">?</span></p>
+        <p><strong>Session ID:</strong> <span th:text="${session?.id}">NOT FOUND</span></p>
+        <p><strong>User:</strong> <span th:text="${session?.user?.name}">NOT FOUND</span></p>
+        <p><strong>Items count:</strong> <span th:text="${#lists.size(items)}">0</span></p>
+    </div>
+
+    <h1 class="text-3xl font-bold mb-6">Situational Judgment Test</h1>
+
+    <!-- Check if session exists -->
+    <div th:if="${session == null}" class="bg-red-50 p-4 rounded">
+        <h2 class="text-red-800 font-bold">ERROR: Session is NULL!</h2>
+        <p>Die Session wurde nicht korrekt geladen.</p>
+    </div>
+
+    <!-- Form only if session exists -->
+    <form th:if="${session != null}" th:action="@{/app/assessment/sjt/submit}" method="post">
+
+        <!-- Session ID - Multiple attempts -->
+        <input type="hidden" name="sessionId" th:value="${session.id}" />
+
+        <!-- Visible for debugging -->
+        <div class="bg-yellow-100 p-4 mb-4">
+            <p><strong>Hidden Field Value:</strong></p>
+            <input type="text" name="visibleSessionId" th:value="${session.id}" class="border p-2" readonly />
+        </div>
+
+        <!-- Minimal Questions -->
+        <div class="space-y-4">
+            <div th:each="item, iter : ${items}" th:if="${iter.index < 3}" class="bg-white p-6 rounded-lg shadow">
+                <p class="font-bold mb-2">Frage <span th:text="${iter.index + 1}">1</span></p>
+                <p class="mb-4" th:text="${item.scenario}">Scenario</p>
+
+                <div class="space-y-2">
+                    <label th:each="option : ${item.options}" class="flex items-center">
+                        <input type="radio"
+                               th:name="'answers[' + ${item.id} + ']'"
+                               th:value="${option.value}"
+                               required />
+                        <span class="ml-2" th:text="${option.value} + ': ' + ${option.text}">Option</span>
+                    </label>
+                </div>
+
+                <div class="mt-4">
+                    <label>Confidence:</label>
+                    <input type="range"
+                           th:name="'confidences[' + ${item.id} + ']'"
+                           min="0" max="100" value="50"
+                           class="w-full" />
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="mt-6 bg-blue-600 text-white px-8 py-4 rounded-lg text-lg font-semibold w-full">
+            Submit (nur 3 Fragen für Test)
+        </button>
+
+    </form>
+
+</div>
+
+</body>
+</html>

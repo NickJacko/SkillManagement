@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Assessment - Skill Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="bg-gray-50">
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- Header -->
+    <div class="mb-8">
+        <a href="/app/profile" class="text-blue-600 hover:underline text-sm flex items-center">
+            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+            </svg>
+            Zurück zum Profil
+        </a>
+        <h1 class="text-4xl font-bold text-gray-900 mt-2" style="color: #002d64;">Skill Assessment</h1>
+        <p class="text-gray-600 mt-2">Willkommen zum Skill Assessment. Nehmen Sie sich Zeit und antworten Sie ehrlich.</p>
+    </div>
+
+    <!-- Info Banner -->
+    <div class="bg-blue-50 border border-blue-200 rounded-lg p-6 mb-8">
+        <div class="flex">
+            <div class="flex-shrink-0">
+                <svg class="h-6 w-6" style="color: #002d64;" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+                </svg>
+            </div>
+            <div class="ml-4">
+                <h3 class="text-sm font-semibold" style="color: #002d64;">Wichtig zu wissen</h3>
+                <div class="mt-2 text-sm text-gray-700">
+                    <ul class="list-disc list-inside space-y-1">
+                        <li>Dies ist <strong>keine Prüfung</strong> - es gibt keine falschen Antworten</li>
+                        <li>Die Ergebnisse dienen nur <strong>Ihrer persönlichen Entwicklung</strong></li>
+                        <li>Keine Rankings oder Vergleiche mit Kollegen</li>
+                        <li>Dauer: ca. 15-20 Minuten</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Campaigns -->
+    <div class="space-y-4">
+        <h2 class="text-2xl font-semibold text-gray-900">Verfügbare Assessments</h2>
+
+        <div th:each="campaign : ${campaigns}" class="bg-white shadow-lg rounded-xl p-8 hover:shadow-xl transition-shadow">
+            <div class="flex justify-between items-start">
+                <div class="flex-1">
+                    <div class="flex items-center mb-3">
+                        <div class="w-12 h-12 rounded-lg flex items-center justify-center mr-4" style="background-color: #002d64;">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-900" th:text="${campaign.name}">Campaign Name</h3>
+                            <span class="inline-block mt-1 px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800">
+                                Aktiv
+                            </span>
+                        </div>
+                    </div>
+
+                    <p class="text-gray-600 mb-4 ml-16" th:text="${campaign.description}">Description</p>
+
+                    <div class="ml-16 flex items-center space-x-6 text-sm text-gray-500">
+                        <div class="flex items-center">
+                            <svg class="h-5 w-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            </svg>
+                            <span>Endet am <strong th:text="${#temporals.format(campaign.endDate, 'dd.MM.yyyy')}">31.03.2026</strong></span>
+                        </div>
+                        <div class="flex items-center">
+                            <svg class="h-5 w-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            <span>ca. 15-20 Minuten</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Start Button -->
+                <form th:action="@{/app/assessment/start/{id}(id=${campaign.id})}" method="post">
+                    <button type="submit" class="btn-primary inline-flex items-center px-8 py-3 text-lg">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                        </svg>
+                        Assessment starten
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Empty State -->
+        <div th:if="${#lists.isEmpty(campaigns)}" class="bg-white shadow rounded-lg p-12 text-center">
+            <svg class="h-16 w-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+            <h3 class="text-lg font-medium text-gray-900 mb-2">Keine Assessments verfügbar</h3>
+            <p class="text-gray-500">Aktuell sind keine Assessment-Kampagnen aktiv.</p>
+        </div>
+    </div>
+
+    <!-- What to Expect Section -->
+    <div class="mt-12 bg-white rounded-xl shadow-lg p-8">
+        <h3 class="text-xl font-bold text-gray-900 mb-6">Was erwartet Sie im Assessment?</h3>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="text-center">
+                <div class="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4" style="background-color: rgba(0, 45, 100, 0.1);">
+                    <svg class="w-8 h-8" style="color: #002d64;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                </div>
+                <h4 class="font-semibold text-gray-900 mb-2">Realistische Szenarien</h4>
+                <p class="text-sm text-gray-600">Situationen aus dem Arbeitsalltag, die Ihre Fähigkeiten authentisch erfassen</p>
+            </div>
+
+            <div class="text-center">
+                <div class="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4" style="background-color: rgba(0, 45, 100, 0.1);">
+                    <svg class="w-8 h-8" style="color: #002d64;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                    </svg>
+                </div>
+                <h4 class="font-semibold text-gray-900 mb-2">KI-gestützte Auswertung</h4>
+                <p class="text-sm text-gray-600">Faire Bewertung durch intelligente Algorithmen mit Bias-Korrektur</p>
+            </div>
+
+            <div class="text-center">
+                <div class="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4" style="background-color: rgba(0, 45, 100, 0.1);">
+                    <svg class="w-8 h-8" style="color: #002d64;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                    </svg>
+                </div>
+                <h4 class="font-semibold text-gray-900 mb-2">Persönliches Profil</h4>
+                <p class="text-sm text-gray-600">Detailliertes Skill-Radar mit Entwicklungsempfehlungen nur für Sie</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>

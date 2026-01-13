@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Mein Profil - Skill Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+</head>
+<body class="bg-gray-50">
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- Success Message -->
+    <div th:if="${param.completed}" class="bg-green-50 border-l-4 border-green-500 rounded-lg p-4 mb-6 fade-in">
+        <div class="flex items-center">
+            <svg class="h-6 w-6 text-green-500 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+            </svg>
+            <div>
+                <h3 class="text-sm font-semibold text-green-800">Assessment erfolgreich abgeschlossen!</h3>
+                <p class="mt-1 text-sm text-green-700">
+                    Ihr Skill-Profil wurde aktualisiert und ist jetzt verfügbar.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <div class="mb-8 flex justify-between items-start">
+        <div>
+            <h1 class="text-4xl font-bold text-gray-900 mb-2">Mein Skill-Profil</h1>
+            <p class="text-lg text-gray-600">
+                Willkommen zurück, <strong th:text="${username}">User</strong>
+            </p>
+        </div>
+        <a href="/app/assessment" class="btn-primary inline-flex items-center">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+            </svg>
+            Neues Assessment
+        </a>
+    </div>
+
+    <!-- Empty State -->
+    <div th:if="${!hasData}" class="bg-white rounded-xl shadow-lg p-12 text-center">
+        <div class="max-w-md mx-auto">
+            <div class="w-20 h-20 bg-primary-light bg-opacity-10 rounded-full flex items-center justify-center mx-auto mb-6">
+                <svg class="h-10 w-10 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                </svg>
+            </div>
+            <h2 class="text-2xl font-bold text-gray-900 mb-3">Noch kein Skill-Profil vorhanden</h2>
+            <p class="text-gray-600 mb-6">
+                Starten Sie Ihr erstes Assessment, um Ihr persönliches Kompetenzprofil zu erstellen.
+            </p>
+            <a href="/app/assessment" class="btn-primary inline-flex items-center">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                </svg>
+                Assessment jetzt starten
+            </a>
+        </div>
+    </div>
+
+    <!-- Skill Profile (wenn Daten vorhanden) -->
+    <div th:if="${hasData}">
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="card p-6">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                        <svg class="h-6 w-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-500">Bewertete Skills</p>
+                        <p class="text-3xl font-bold text-gray-900" th:text="${#lists.size(skillProfiles)}">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card p-6">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                        <svg class="h-6 w-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-500">Durchschnittslevel</p>
+                        <p class="text-3xl font-bold text-gray-900">
+                            <span id="avgLevel">-</span>
+                            <span class="text-lg text-gray-500">/5.0</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card p-6">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                        <svg class="h-6 w-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-500">Avg. Confidence</p>
+                        <p class="text-3xl font-bold text-gray-900">
+                            <span id="avgConfidence">-</span>
+                            <span class="text-lg text-gray-500">%</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Skill Radar Chart -->
+        <div class="card p-8 mb-8">
+            <div class="flex justify-between items-center mb-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-900">Skill-Radar</h2>
+                    <p class="text-gray-600 mt-1">Visualisierung Ihrer Kompetenzen mit Unsicherheitsbereichen</p>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center">
+                        <div class="w-4 h-4 rounded" style="background-color: #002d64;"></div>
+                        <span class="text-sm text-gray-600 ml-2">Aktuelles Level</span>
+                    </div>
+                    <div class="flex items-center">
+                        <div class="w-4 h-1 bg-gray-300"></div>
+                        <span class="text-sm text-gray-600 ml-2">Unsicherheitsbereich</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="radar-container">
+                <canvas id="skillRadar"></canvas>
+            </div>
+
+            <div class="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                <p class="text-sm text-blue-900">
+                    <strong>💡 Hinweis:</strong> Die schattierten Bereiche zeigen die Messungenauigkeit.
+                    Je größer der Bereich, desto höher die Unsicherheit in diesem Skill.
+                </p>
+            </div>
+        </div>
+
+        <!-- Detailed Skills List -->
+        <div class="card p-8">
+            <h2 class="text-2xl font-bold text-gray-900 mb-6">Detaillierte Skill-Übersicht</h2>
+
+            <div class="space-y-4">
+                <div th:each="skill, iterStat : ${skillProfiles}" class="border-b border-gray-200 last:border-0 pb-6 last:pb-0">
+                    <div class="flex justify-between items-start mb-3">
+                        <div class="flex-1">
+                            <div class="flex items-center mb-2">
+                                <h3 class="text-lg font-semibold text-gray-900" th:text="${skill.skillName}">Skill Name</h3>
+                                <span class="ml-3 px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800"
+                                      th:text="'Level ' + ${#numbers.formatDecimal(skill.level, 1, 1)}">
+                                    Level 3.5
+                                </span>
+                            </div>
+                            <p class="text-sm text-gray-500" th:text="${skill.category}">Category</p>
+                        </div>
+
+                        <button class="btn-secondary text-sm py-2 px-4"
+                                th:onclick="'toggleExplanation(' + ${iterStat.index} + ')'">
+                            Details anzeigen
+                        </button>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="mb-3">
+                        <div class="flex justify-between text-xs text-gray-500 mb-1">
+                            <span>Beginner</span>
+                            <span>Expert</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill"
+                                 th:style="'width: ' + ${(skill.level / 5.0) * 100} + '%'"></div>
+                        </div>
+                        <div class="flex justify-between text-xs text-gray-400 mt-1">
+                            <span>
+                                Unsicherheit: <span th:text="${#numbers.formatDecimal(skill.uncertaintyLower, 1, 1)}">2.8</span>
+                                - <span th:text="${#numbers.formatDecimal(skill.uncertaintyUpper, 1, 1)}">3.8</span>
+                            </span>
+                            <span>
+                                Confidence: <span th:text="${#numbers.formatDecimal(skill.confidenceIndex * 100, 0, 0)}">75</span>%
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Explanation Drawer -->
+                    <div th:id="'explanation-' + ${iterStat.index}" class="drawer mt-4 bg-gray-50 rounded-lg p-4">
+                        <h4 class="font-semibold text-gray-900 mb-2">📊 Bewertungsgrundlage</h4>
+                        <pre class="text-sm text-gray-700 whitespace-pre-wrap" th:text="${skill.explanation}">Explanation text</pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Chart.js Script - Hidden Data -->
+<div th:if="${hasData}" style="display:none;">
+    <div th:each="skill : ${skillProfiles}">
+        <span class="skill-data"
+              th:attr="data-name=${skill.skillName},
+                       data-level=${skill.level},
+                       data-lower=${skill.uncertaintyLower},
+                       data-upper=${skill.uncertaintyUpper},
+                       data-confidence=${skill.confidenceIndex}"></span>
+    </div>
+</div>
+
+<script th:if="${hasData}">
+    // Extract data from hidden elements
+    var skillElements = document.querySelectorAll('.skill-data');
+    var labels = [];
+    var levels = [];
+    var lowerBounds = [];
+    var upperBounds = [];
+    var confidences = [];
+
+    skillElements.forEach(function(el) {
+        labels.push(el.getAttribute('data-name'));
+        levels.push(parseFloat(el.getAttribute('data-level')));
+        lowerBounds.push(parseFloat(el.getAttribute('data-lower')));
+        upperBounds.push(parseFloat(el.getAttribute('data-upper')));
+        confidences.push(parseFloat(el.getAttribute('data-confidence')));
+    });
+
+    // Calculate averages
+    var avgLevel = levels.reduce(function(a, b) { return a + b; }, 0) / levels.length;
+    var avgConfidence = confidences.reduce(function(a, b) { return a + b; }, 0) / confidences.length * 100;
+
+    document.getElementById('avgLevel').textContent = avgLevel.toFixed(1);
+    document.getElementById('avgConfidence').textContent = Math.round(avgConfidence);
+
+    // Create Radar Chart
+    var ctx = document.getElementById('skillRadar');
+    new Chart(ctx, {
+        type: 'radar',
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    label: 'Aktuelles Level',
+                    data: levels,
+                    borderColor: '#002d64',
+                    backgroundColor: 'rgba(0, 45, 100, 0.2)',
+                    borderWidth: 3,
+                    pointBackgroundColor: '#002d64',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    pointRadius: 5,
+                    pointHoverRadius: 7
+                },
+                {
+                    label: 'Untere Grenze',
+                    data: lowerBounds,
+                    borderColor: 'rgba(0, 45, 100, 0.3)',
+                    backgroundColor: 'rgba(0, 45, 100, 0.05)',
+                    borderWidth: 1,
+                    borderDash: [5, 5],
+                    pointRadius: 0,
+                    fill: '+1'
+                },
+                {
+                    label: 'Obere Grenze',
+                    data: upperBounds,
+                    borderColor: 'rgba(0, 45, 100, 0.3)',
+                    backgroundColor: 'transparent',
+                    borderWidth: 1,
+                    borderDash: [5, 5],
+                    pointRadius: 0
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                r: {
+                    beginAtZero: true,
+                    max: 5,
+                    min: 0,
+                    ticks: {
+                        stepSize: 1,
+                        font: {
+                            size: 12
+                        },
+                        color: '#6b7280'
+                    },
+                    grid: {
+                        color: 'rgba(0, 45, 100, 0.1)'
+                    },
+                    pointLabels: {
+                        font: {
+                            size: 13,
+                            weight: '600'
+                        },
+                        color: '#002d64'
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            var index = context.dataIndex;
+                            return 'Level: ' + levels[index].toFixed(1) + ' (' + lowerBounds[index].toFixed(1) + ' - ' + upperBounds[index].toFixed(1) + ')';
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    // Toggle Explanation Drawer
+    function toggleExplanation(index) {
+        var drawer = document.getElementById('explanation-' + index);
+        drawer.classList.toggle('open');
+    }
+</script>
+
+</body>
+</html>

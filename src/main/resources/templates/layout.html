@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} ?: 'Skill Management System'">Skill Management</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            DEFAULT: '#002d64',
+                            dark: '#001a3d',
+                            light: '#003d7a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+<!-- Navbar -->
+<nav class="bg-white shadow-sm border-b-2 border-primary">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between h-16">
+            <div class="flex">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center">
+                    <a href="/" class="flex items-center">
+                        <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center mr-3">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                            </svg>
+                        </div>
+                        <span class="text-xl font-bold text-primary">Skill Management</span>
+                    </a>
+                </div>
+
+                <!-- Public Navigation -->
+                <div class="hidden sm:ml-8 sm:flex sm:space-x-6" sec:authorize="!isAuthenticated()">
+                    <a href="/" class="text-gray-700 hover:text-primary inline-flex items-center px-1 pt-1 border-b-2 border-transparent hover:border-primary text-sm font-medium transition-colors">
+                        Home
+                    </a>
+                    <a href="/product" class="text-gray-700 hover:text-primary inline-flex items-center px-1 pt-1 border-b-2 border-transparent hover:border-primary text-sm font-medium transition-colors">
+                        Produkt
+                    </a>
+                    <a href="/trust" class="text-gray-700 hover:text-primary inline-flex items-center px-1 pt-1 border-b-2 border-transparent hover:border-primary text-sm font-medium transition-colors">
+                        Governance
+                    </a>
+                </div>
+
+                <!-- App Navigation -->
+                <div class="hidden sm:ml-8 sm:flex sm:space-x-6" sec:authorize="isAuthenticated()">
+                    <a href="/app" class="text-gray-700 hover:text-primary inline-flex items-center px-1 pt-1 border-b-2 border-transparent hover:border-primary text-sm font-medium transition-colors">
+                        Dashboard
+                    </a>
+                    <a href="/app/profile" sec:authorize="hasAnyRole('EMPLOYEE', 'MANAGER', 'ADMIN')" class="text-gray-700 hover:text-primary inline-flex items-center px-1 pt-1 border-b-2 border-transparent hover:border-primary text-sm font-medium transition-colors">
+                        Mein Profil
+                    </a>
+                    <a href="/app/team" sec:authorize="hasRole('MANAGER')" class="text-gray-700 hover:text-primary inline-flex items-center px-1 pt-1 border-b-2 border-transparent hover:border-primary text-sm font-medium transition-colors">
+                        Team
+                    </a>
+                    <a href="/app/admin" sec:authorize="hasRole('ADMIN')" class="text-gray-700 hover:text-primary inline-flex items-center px-1 pt-1 border-b-2 border-transparent hover:border-primary text-sm font-medium transition-colors">
+                        Admin
+                    </a>
+                </div>
+            </div>
+
+            <!-- Auth Buttons -->
+            <div class="flex items-center">
+                <div sec:authorize="!isAuthenticated()">
+                    <a href="/login" class="bg-primary text-white px-6 py-2 rounded-lg text-sm font-semibold hover:bg-primary-dark transition-all shadow-sm hover:shadow-md">
+                        Demo Login
+                    </a>
+                </div>
+
+                <div sec:authorize="isAuthenticated()" class="flex items-center space-x-4">
+                    <div class="flex items-center">
+                        <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center mr-2">
+                            <span class="text-white text-sm font-semibold" sec:authentication="name" th:text="${#strings.substring(#authentication.name, 0, 1).toUpperCase()}">U</span>
+                        </div>
+                        <span class="text-sm font-medium text-gray-700" sec:authentication="name">User</span>
+                    </div>
+                    <form th:action="@{/logout}" method="post" class="inline">
+                        <button type="submit" class="text-sm text-gray-600 hover:text-primary font-medium transition-colors">
+                            Logout
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Main Content -->
+<main class="max-w-7xl mx-auto py-8 sm:px-6 lg:px-8">
+    <div th:replace="${content}">
+        <!-- Page content wird hier eingefügt -->
+    </div>
+</main>
+
+<!-- Footer -->
+<footer class="bg-white border-t border-gray-200 mt-16">
+    <div class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center">
+            <p class="text-sm text-gray-500">
+                © 2026 Skill Management System
+            </p>
+            <div class="flex space-x-6">
+                <a href="/trust" class="text-sm text-gray-600 hover:text-primary transition-colors">
+                    Datenschutz & Governance
+                </a>
+                <a href="/product" class="text-sm text-gray-600 hover:text-primary transition-colors">
+                    Über das System
+                </a>
+            </div>
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>

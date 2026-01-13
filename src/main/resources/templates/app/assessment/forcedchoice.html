@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Forced Choice Assessment - Skill Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="bg-gray-50">
+
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- Progress Stepper -->
+    <div class="mb-8">
+        <div class="flex items-center justify-between">
+            <!-- Step 1 -->
+            <div class="flex items-center text-green-600">
+                <div class="rounded-full h-10 w-10 bg-green-600 text-white flex items-center justify-center font-semibold">
+                    ✓
+                </div>
+                <div class="ml-3">
+                    <p class="text-sm font-medium">Schritt 1</p>
+                    <p class="text-xs text-gray-500">Situational Judgment</p>
+                </div>
+            </div>
+
+            <div class="flex-1 mx-4 h-1 bg-green-600 rounded"></div>
+
+            <!-- Step 2 (Current) -->
+            <div class="flex items-center" style="color: #002d64;">
+                <div class="rounded-full h-10 w-10 flex items-center justify-center font-semibold" style="background-color: #002d64; color: white;">
+                    2
+                </div>
+                <div class="ml-3">
+                    <p class="text-sm font-medium">Schritt 2</p>
+                    <p class="text-xs text-gray-500">Forced Choice</p>
+                </div>
+            </div>
+
+            <div class="flex-1 mx-4 h-1 bg-gray-200 rounded"></div>
+
+            <!-- Step 3 -->
+            <div class="flex items-center text-gray-400">
+                <div class="rounded-full h-10 w-10 bg-gray-200 flex items-center justify-center font-semibold">3</div>
+                <div class="ml-3">
+                    <p class="text-sm font-medium">Schritt 3</p>
+                    <p class="text-xs">Micro-Tasks</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <div class="bg-white rounded-lg shadow p-6 mb-6">
+        <h1 class="text-2xl font-bold text-gray-900">Forced Choice Assessment</h1>
+        <p class="text-gray-600 mt-2">
+            <strong>Für: Arbeitsstile & Soft Skills</strong><br>
+            Wählen Sie bei jeder Frage die Aussage, die <strong>AM EHESTEN</strong> auf Sie zutrifft
+            und die, die <strong>AM WENIGSTEN</strong> zutrifft.
+        </p>
+    </div>
+
+    <!-- Info Banner -->
+    <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+        <div class="flex">
+            <svg class="h-5 w-5 text-blue-500 mr-3 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+            </svg>
+            <div>
+                <h3 class="text-sm font-semibold" style="color: #002d64;">Warum Forced Choice?</h3>
+                <p class="text-sm text-gray-700 mt-1">
+                    Dieses Format verhindert "Social Desirability Bias" - alle Optionen klingen positiv,
+                    Sie müssen sich für die zutreffendste entscheiden. Ideal für Soft Skills und Arbeitspräferenzen.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Forced Choice Form -->
+    <form th:action="@{/app/assessment/forcedchoice/submit}" method="post" id="forcedChoiceForm">
+        <input type="hidden" name="sessionId" th:value="${session.id}">
+
+        <div class="space-y-6">
+            <div th:each="item, iterStat : ${items}" class="bg-white rounded-lg shadow p-6">
+
+                <!-- Item Number -->
+                <div class="flex items-center mb-4">
+                    <span class="px-2.5 py-0.5 rounded text-xs font-semibold" style="background-color: #002d64; color: white;">
+                        Frage <span th:text="${iterStat.count}">1</span> von <span th:text="${#lists.size(items)}">5</span>
+                    </span>
+                </div>
+
+                <!-- MOST Prompt -->
+                <div class="mb-6">
+                    <h3 class="text-md font-semibold text-gray-900 mb-3" th:text="${item.mostPrompt}">
+                        Wählen Sie die Aussage, die AM EHESTEN auf Sie zutrifft:
+                    </h3>
+
+                    <div class="space-y-2">
+                        <div th:each="option : ${item.options}" class="flex items-start">
+                            <input type="radio"
+                                   th:id="'most_' + ${item.id} + '_' + ${option.value}"
+                                   th:name="'mostAnswers[' + ${item.id} + ']'"
+                                   th:value="${option.value}"
+                                   class="mt-1 h-4 w-4 focus:ring-2"
+                                   style="color: #002d64; border-color: #002d64;"
+                                   required>
+                            <label th:for="'most_' + ${item.id} + '_' + ${option.value}"
+                                   class="ml-3 block text-sm text-gray-700 cursor-pointer hover:text-gray-900">
+                                <strong th:text="${option.value}">A</strong>: <span th:text="${option.text}">Option text</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Divider -->
+                <div class="border-t border-gray-200 my-6"></div>
+
+                <!-- LEAST Prompt -->
+                <div>
+                    <h3 class="text-md font-semibold text-gray-900 mb-3" th:text="${item.leastPrompt}">
+                        Wählen Sie die Aussage, die AM WENIGSTEN auf Sie zutrifft:
+                    </h3>
+
+                    <div class="space-y-2">
+                        <div th:each="option : ${item.options}" class="flex items-start">
+                            <input type="radio"
+                                   th:id="'least_' + ${item.id} + '_' + ${option.value}"
+                                   th:name="'leastAnswers[' + ${item.id} + ']'"
+                                   th:value="${option.value}"
+                                   class="mt-1 h-4 w-4 text-orange-600 focus:ring-orange-500 border-orange-300"
+                                   required>
+                            <label th:for="'least_' + ${item.id} + '_' + ${option.value}"
+                                   class="ml-3 block text-sm text-gray-700 cursor-pointer hover:text-gray-900">
+                                <strong th:text="${option.value}">A</strong>: <span th:text="${option.text}">Option text</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="mt-8 bg-white rounded-lg shadow p-6">
+            <div class="flex justify-between items-center">
+                <p class="text-sm text-gray-600">
+                    <strong>Hinweis:</strong> Stellen Sie sicher, dass Sie bei jeder Frage sowohl "AM EHESTEN" als auch "AM WENIGSTEN" ausgewählt haben.
+                </p>
+                <button type="submit" class="btn-primary inline-flex items-center px-8 py-3 text-lg">
+                    Weiter zu Schritt 3 →
+                </button>
+            </div>
+        </div>
+
+    </form>
+
+</div>
+
+<script>
+    // Validierung: MOST und LEAST dürfen nicht gleich sein
+    document.getElementById('forcedChoiceForm').addEventListener('submit', function(e) {
+        const items = /*[[${#lists.size(items)}]]*/ 5;
+
+        for (let i = 1; i <= items; i++) {
+            const mostInputs = document.getElementsByName('mostAnswers[' + i + ']');
+            const leastInputs = document.getElementsByName('leastAnswers[' + i + ']');
+
+            let mostValue = null;
+            let leastValue = null;
+
+            mostInputs.forEach(input => {
+                if (input.checked) mostValue = input.value;
+            });
+
+            leastInputs.forEach(input => {
+                if (input.checked) leastValue = input.value;
+            });
+
+            if (mostValue === leastValue && mostValue !== null) {
+                e.preventDefault();
+                alert('Frage ' + i + ': "AM EHESTEN" und "AM WENIGSTEN" dürfen nicht identisch sein!');
+                return false;
+            }
+        }
+    });
+
+    // Scroll to top on page load
+    window.scrollTo(0, 0);
+</script>
+
+</body>
+</html>
