@@ -2,7 +2,6 @@ package com.skillmanagement.config;
 
 import com.skillmanagement.model.*;
 import com.skillmanagement.repository.*;
-import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -12,7 +11,6 @@ import java.util.Arrays;
 import java.util.Random;
 
 @Component
-@RequiredArgsConstructor
 public class DataInitializer implements CommandLineRunner {
 
     private final TeamRepository teamRepository;
@@ -24,6 +22,25 @@ public class DataInitializer implements CommandLineRunner {
     private final SkillScoreRepository scoreRepository;
     private final PasswordEncoder passwordEncoder;
 
+    public DataInitializer(
+            TeamRepository teamRepository,
+            SkillRepository skillRepository,
+            AssessmentCampaignRepository campaignRepository,
+            UserRepository userRepository,
+            AssessmentSessionRepository sessionRepository,
+            ResponseItemRepository responseRepository,
+            SkillScoreRepository scoreRepository,
+            PasswordEncoder passwordEncoder) {
+        this.teamRepository = teamRepository;
+        this.skillRepository = skillRepository;
+        this.campaignRepository = campaignRepository;
+        this.userRepository = userRepository;
+        this.sessionRepository = sessionRepository;
+        this.responseRepository = responseRepository;
+        this.scoreRepository = scoreRepository;
+        this.passwordEncoder = passwordEncoder;
+    }
+
     @Override
     public void run(String... args) {
         System.out.println("🚀 Starte Daten-Initialisierung...");
@@ -34,27 +51,37 @@ public class DataInitializer implements CommandLineRunner {
         teamRepository.saveAll(Arrays.asList(engineering, sales));
         System.out.println("✅ Teams erstellt");
 
-        // Skills erstellen
-        Skill java = skillRepository.save(new Skill(null, "Java Programming",
-                "Object-oriented programming with Java", SkillCategory.HARD_SKILLS_TECH));
-        Skill systemDesign = skillRepository.save(new Skill(null, "System Design",
-                "Architecture and design patterns", SkillCategory.HARD_SKILLS_TECH));
-        Skill cloud = skillRepository.save(new Skill(null, "Cloud (AWS)",
-                "Cloud infrastructure and services", SkillCategory.HARD_SKILLS_TECH));
-        Skill communication = skillRepository.save(new Skill(null, "Kommunikation",
-                "Effective communication skills", SkillCategory.SOFT_SKILLS));
-        Skill teamwork = skillRepository.save(new Skill(null, "Teamwork",
-                "Collaboration and team dynamics", SkillCategory.SOFT_SKILLS));
-        Skill leadership = skillRepository.save(new Skill(null, "Leadership",
-                "Leading and motivating teams", SkillCategory.LEADERSHIP));
-        Skill problemSolving = skillRepository.save(new Skill(null, "Problem Solving",
-                "Analytical and creative problem solving", SkillCategory.SOFT_SKILLS));
-        Skill projectManagement = skillRepository.save(new Skill(null, "Project Management",
-                "Planning and executing projects", SkillCategory.HARD_SKILLS_BUSINESS));
-        Skill dataAnalysis = skillRepository.save(new Skill(null, "Data Analysis",
-                "Working with data and analytics", SkillCategory.HARD_SKILLS_TECH));
-        Skill customerOrientation = skillRepository.save(new Skill(null, "Customer Orientation",
-                "Understanding and serving customers", SkillCategory.SOFT_SKILLS));
+        // Skills erstellen - MIT KORREKTEN ENUMS!
+        Skill java = new Skill(null, "Java Programming", "Object-oriented programming with Java", SkillCategory.TECHNICAL);
+        skillRepository.save(java);
+        
+        Skill systemDesign = new Skill(null, "System Design", "Architecture and design patterns", SkillCategory.TECHNICAL);
+        skillRepository.save(systemDesign);
+        
+        Skill cloud = new Skill(null, "Cloud (AWS)", "Cloud infrastructure and services", SkillCategory.TECHNICAL);
+        skillRepository.save(cloud);
+        
+        Skill communication = new Skill(null, "Kommunikation", "Effective communication skills", SkillCategory.COMMUNICATION);
+        skillRepository.save(communication);
+        
+        Skill teamwork = new Skill(null, "Teamwork", "Collaboration and team dynamics", SkillCategory.COMMUNICATION);
+        skillRepository.save(teamwork);
+        
+        Skill leadership = new Skill(null, "Leadership", "Leading and motivating teams", SkillCategory.LEADERSHIP);
+        skillRepository.save(leadership);
+        
+        Skill problemSolving = new Skill(null, "Problem Solving", "Analytical and creative problem solving", SkillCategory.ANALYTICAL);
+        skillRepository.save(problemSolving);
+        
+        Skill projectManagement = new Skill(null, "Project Management", "Planning and executing projects", SkillCategory.PROJECT_MANAGEMENT);
+        skillRepository.save(projectManagement);
+        
+        Skill dataAnalysis = new Skill(null, "Data Analysis", "Working with data and analytics", SkillCategory.ANALYTICAL);
+        skillRepository.save(dataAnalysis);
+        
+        Skill customerOrientation = new Skill(null, "Customer Orientation", "Understanding and serving customers", SkillCategory.BUSINESS);
+        skillRepository.save(customerOrientation);
+        
         System.out.println("✅ Skills erstellt");
 
         // Demo Assessment-Kampagne erstellen
@@ -67,7 +94,7 @@ public class DataInitializer implements CommandLineRunner {
         campaignRepository.save(campaign);
         System.out.println("✅ Kampagne erstellt");
 
-        // User erstellen
+        // User erstellen - MIT KORREKTEN ROLE ENUMS!
         User employee1 = createUser("employee1", "Max Mustermann", UserRole.EMPLOYEE, engineering);
         User employee2 = createUser("employee2", "Lisa Müller", UserRole.EMPLOYEE, engineering);
         User employee3 = createUser("employee3", "Tom Schmidt", UserRole.EMPLOYEE, engineering);
@@ -153,11 +180,11 @@ public class DataInitializer implements CommandLineRunner {
         SkillScore score = new SkillScore();
         score.setSession(session);
         score.setSkill(skill);
-        score.setRawScore(level / 5.0); // Convert to 0-1 range
+        score.setRawScore(level / 5.0);
         score.setCalibratedLevel(level);
         score.setUncertaintyLower(Math.max(1.0, level - 0.3));
         score.setUncertaintyUpper(Math.min(5.0, level + 0.3));
-        score.setConfidenceIndex(0.7 + (Math.random() * 0.2)); // 0.7-0.9
+        score.setConfidenceIndex(0.7 + (Math.random() * 0.2));
 
         String explanation = String.format(
                 "Level %.1f basierend auf:\n" +

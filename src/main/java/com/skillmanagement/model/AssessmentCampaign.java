@@ -33,8 +33,5 @@ public class AssessmentCampaign {
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();
-        if (status == null) {
-            status = CampaignStatus.DRAFT;
-        }
     }
 }
