@@ -43,15 +43,13 @@ public class DataInitializer implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        System.out.println("🚀 Starte Daten-Initialisierung...");
+        System.out.println("Starte Daten-Initialisierung...");
 
-        // Teams erstellen
         Team engineering = new Team(null, "Engineering Team", "Software Development");
         Team sales = new Team(null, "Sales Team", "Business Development");
         teamRepository.saveAll(Arrays.asList(engineering, sales));
         System.out.println("✅ Teams erstellt");
 
-        // Skills erstellen - MIT KORREKTEN ENUMS!
         Skill java = new Skill(null, "Java Programming", "Object-oriented programming with Java", SkillCategory.TECHNICAL);
         skillRepository.save(java);
         
@@ -82,9 +80,8 @@ public class DataInitializer implements CommandLineRunner {
         Skill customerOrientation = new Skill(null, "Customer Orientation", "Understanding and serving customers", SkillCategory.BUSINESS);
         skillRepository.save(customerOrientation);
         
-        System.out.println("✅ Skills erstellt");
+        System.out.println("Skills erstellt");
 
-        // Demo Assessment-Kampagne erstellen
         AssessmentCampaign campaign = new AssessmentCampaign();
         campaign.setName("Q1 2026 Skill Assessment");
         campaign.setDescription("Quarterly skill assessment for all teams");
@@ -92,9 +89,8 @@ public class DataInitializer implements CommandLineRunner {
         campaign.setStartDate(LocalDateTime.now().minusDays(7));
         campaign.setEndDate(LocalDateTime.now().plusDays(23));
         campaignRepository.save(campaign);
-        System.out.println("✅ Kampagne erstellt");
+        System.out.println("Kampagne erstellt");
 
-        // User erstellen - MIT KORREKTEN ROLE ENUMS!
         User employee1 = createUser("employee1", "Max Mustermann", UserRole.EMPLOYEE, engineering);
         User employee2 = createUser("employee2", "Lisa Müller", UserRole.EMPLOYEE, engineering);
         User employee3 = createUser("employee3", "Tom Schmidt", UserRole.EMPLOYEE, engineering);
@@ -103,7 +99,6 @@ public class DataInitializer implements CommandLineRunner {
         User admin = createUser("admin1", "Thomas Weber", UserRole.ADMIN, sales);
         System.out.println("✅ 6 Benutzer erstellt");
 
-        // Demo-Daten: Erstelle abgeschlossene Assessments für Engineering Team
         createDemoAssessment(employee1, campaign, java, systemDesign, cloud, communication,
                 teamwork, problemSolving, 3.5, 3.2, 2.8, 4.0, 4.2, 3.8);
         createDemoAssessment(employee2, campaign, java, systemDesign, cloud, communication,
@@ -145,7 +140,6 @@ public class DataInitializer implements CommandLineRunner {
                                       double javaLevel, double designLevel, double cloudLevel,
                                       double commLevel, double teamLevel, double problemLevel) {
 
-        // Session erstellen
         AssessmentSession session = new AssessmentSession();
         session.setUser(user);
         session.setCampaign(campaign);
@@ -155,7 +149,6 @@ public class DataInitializer implements CommandLineRunner {
         session.setCurrentStep(2);
         sessionRepository.save(session);
 
-        // Dummy-Responses erstellen (10 SJT Items)
         Random random = new Random();
         for (int i = 1; i <= 10; i++) {
             ResponseItem response = new ResponseItem();
@@ -167,7 +160,6 @@ public class DataInitializer implements CommandLineRunner {
             responseRepository.save(response);
         }
 
-        // Skill-Scores erstellen
         createSkillScore(session, java, javaLevel);
         createSkillScore(session, systemDesign, designLevel);
         createSkillScore(session, cloud, cloudLevel);
